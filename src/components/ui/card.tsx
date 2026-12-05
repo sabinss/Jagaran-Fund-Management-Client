@@ -35,7 +35,7 @@ export function CardHeader({
       )}
     >
       <div className="min-w-0">
-        <h2 className="text-sm font-semibold text-zinc-900">{title}</h2>
+        <h2 className="text-sm font-semibold text-navy-900">{title}</h2>
         {description && (
           <p className="mt-0.5 text-[13px] text-zinc-500">{description}</p>
         )}
@@ -69,7 +69,7 @@ export function DetailList({
           className="grid grid-cols-3 gap-4 px-5 py-3 text-sm"
         >
           <dt className="text-zinc-500">{item.label}</dt>
-          <dd className="col-span-2 text-zinc-900">{item.value}</dd>
+          <dd className="col-span-2 text-navy-900">{item.value}</dd>
         </div>
       ))}
     </dl>
@@ -83,6 +83,8 @@ export function KpiCard({
   icon,
   trend,
   loading = false,
+  onClick,
+  actionLabel,
 }: {
   label: string;
   value: ReactNode;
@@ -90,24 +92,28 @@ export function KpiCard({
   icon?: IconName;
   trend?: { value: string; positive?: boolean };
   loading?: boolean;
+  /** Makes the whole card a button, e.g. to open a drill-down drawer. */
+  onClick?: () => void;
+  /** Call-to-action shown on clickable cards. */
+  actionLabel?: string;
 }) {
-  return (
-    <div className="rounded-xl border border-zinc-200 bg-white p-5">
-      <div className="flex items-center justify-between">
-        <p className="text-[13px] font-medium text-zinc-500">{label}</p>
+  const content = (
+    <>
+      <span className="flex items-center justify-between">
+        <span className="text-[13px] font-medium text-zinc-500">{label}</span>
         {icon && (
           <span className="flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 text-zinc-500">
             <Icon name={icon} size={14} />
           </span>
         )}
-      </div>
-      <div className="mt-3 flex items-baseline gap-2">
+      </span>
+      <span className="mt-3 flex items-baseline gap-2">
         {loading ? (
-          <div className="h-8 w-24 animate-pulse rounded-md bg-zinc-100" />
+          <span className="block h-8 w-24 animate-pulse rounded-md bg-zinc-100" />
         ) : (
-          <p className="text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">
+          <span className="text-2xl font-semibold tracking-tight text-navy-900 tabular-nums">
             {value}
-          </p>
+          </span>
         )}
         {trend && !loading && (
           <span
@@ -119,8 +125,37 @@ export function KpiCard({
             {trend.value}
           </span>
         )}
-      </div>
-      {hint && <p className="mt-1 text-xs text-zinc-500">{hint}</p>}
-    </div>
+      </span>
+      {hint && <span className="mt-1 block text-xs text-zinc-500">{hint}</span>}
+      {onClick && actionLabel && (
+        <span className="mt-3 flex items-center gap-1 text-xs font-medium text-brand-700">
+          {actionLabel}
+          <Icon
+            name="chevronRight"
+            size={12}
+            className="transition-transform group-hover:translate-x-0.5"
+          />
+        </span>
+      )}
+    </>
   );
+
+  const base = "block w-full rounded-xl border border-zinc-200 bg-white p-5 text-left";
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className={cn(
+          base,
+          "group cursor-pointer transition-colors hover:border-brand-300 hover:bg-brand-50/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600",
+        )}
+      >
+        {content}
+      </button>
+    );
+  }
+
+  return <div className={base}>{content}</div>;
 }

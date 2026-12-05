@@ -36,7 +36,7 @@ export default function LoginPage() {
       footer={
         <>
           Received an invitation?{" "}
-          <Link href="/activate" className="font-medium text-zinc-900 hover:text-brand-700">
+          <Link href="/activate" className="font-medium text-navy-900 hover:text-brand-700">
             Activate your account
           </Link>
         </>

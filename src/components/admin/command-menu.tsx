@@ -237,7 +237,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-[55] flex items-start justify-center p-4 pt-[12vh]">
       <div
-        className="absolute inset-0 animate-fade-in bg-zinc-950/25 backdrop-blur-[2px]"
+        className="absolute inset-0 animate-fade-in bg-navy-950/30 backdrop-blur-[2px]"
         onClick={onClose}
       />
       <div

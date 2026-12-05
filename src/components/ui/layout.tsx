@@ -20,7 +20,7 @@ export function PageHeader({
       {back && (
         <Link
           href={back.href}
-          className="mb-3 inline-flex items-center gap-1 text-[13px] font-medium text-zinc-500 transition-colors hover:text-zinc-900"
+          className="mb-3 inline-flex items-center gap-1 text-[13px] font-medium text-zinc-500 transition-colors hover:text-navy-900"
         >
           <Icon name="chevronLeft" size={14} />
           {back.label}
@@ -28,7 +28,7 @@ export function PageHeader({
       )}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
+          <h1 className="text-2xl font-semibold tracking-tight text-navy-900">
             {title}
           </h1>
           {description && (
@@ -57,7 +57,7 @@ export function EmptyState({
       <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-200 text-zinc-400">
         <Icon name={icon} size={18} />
       </span>
-      <p className="mt-4 text-sm font-medium text-zinc-900">{title}</p>
+      <p className="mt-4 text-sm font-medium text-navy-900">{title}</p>
       {description && (
         <p className="mt-1 max-w-sm text-[13px] text-zinc-500">{description}</p>
       )}
@@ -90,10 +90,17 @@ export function Avatar({
   );
 }
 
-export function Logo({ compact = false }: { compact?: boolean }) {
+/** Brand mark. Use `inverse` on dark navy surfaces. */
+export function Logo({
+  compact = false,
+  inverse = false,
+}: {
+  compact?: boolean;
+  inverse?: boolean;
+}) {
   return (
     <span className="flex items-center gap-2.5">
-      <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-900 text-white">
+      <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-600 text-white">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
           <path
             d="M5 3v18M5 12l9-9M9.5 9.5 19 21"
@@ -105,7 +112,13 @@ export function Logo({ compact = false }: { compact?: boolean }) {
         </svg>
       </span>
       {!compact && (
-        <span className="text-[15px] font-semibold tracking-tight text-zinc-900">
+        <span
+          className={
+            inverse
+              ? "text-[15px] font-semibold tracking-tight text-white"
+              : "text-[15px] font-semibold tracking-tight text-navy-900"
+          }
+        >
           Kosh
         </span>
       )}

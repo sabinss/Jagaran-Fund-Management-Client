@@ -65,7 +65,7 @@ export default function HomePage() {
       <section className="relative overflow-hidden">
         <div
           aria-hidden
-          className="absolute inset-x-0 top-0 h-[640px] [background-image:linear-gradient(to_right,rgb(244_244_245)_1px,transparent_1px),linear-gradient(to_bottom,rgb(244_244_245)_1px,transparent_1px)] [mask-image:linear-gradient(to_bottom,black,transparent)] [background-size:48px_48px]"
+          className="absolute inset-x-0 top-0 h-[640px] [background-image:linear-gradient(to_right,rgb(228_234_243)_1px,transparent_1px),linear-gradient(to_bottom,rgb(228_234_243)_1px,transparent_1px)] [mask-image:linear-gradient(to_bottom,black,transparent)] [background-size:48px_48px]"
         />
         <div
           aria-hidden
@@ -77,7 +77,7 @@ export default function HomePage() {
             <span className="h-1.5 w-1.5 rounded-full bg-brand-600" />
             Built for bachat samuha
           </span>
-          <h1 className="mx-auto mt-6 max-w-3xl text-5xl font-semibold tracking-[-0.035em] text-balance text-zinc-950 md:text-6xl">
+          <h1 className="mx-auto mt-6 max-w-3xl text-5xl font-semibold tracking-[-0.035em] text-balance text-navy-950 md:text-6xl">
             The ledger your savings group can trust.
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-pretty text-zinc-500">
@@ -119,7 +119,7 @@ export default function HomePage() {
       <section id="features" className="mx-auto max-w-6xl px-6 py-24 md:py-32">
         <div className="max-w-2xl">
           <p className="text-[13px] font-medium text-brand-600">Everything in one place</p>
-          <h2 className="mt-3 text-4xl font-semibold tracking-[-0.03em] text-balance text-zinc-950">
+          <h2 className="mt-3 text-4xl font-semibold tracking-[-0.03em] text-balance text-navy-950">
             From meeting table to member ledger.
           </h2>
           <p className="mt-4 text-base leading-relaxed text-zinc-500">
@@ -193,7 +193,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-6xl px-6 py-24 md:py-28">
           <div className="max-w-2xl">
             <p className="text-[13px] font-medium text-brand-600">How it works</p>
-            <h2 className="mt-3 text-4xl font-semibold tracking-[-0.03em] text-zinc-950">
+            <h2 className="mt-3 text-4xl font-semibold tracking-[-0.03em] text-navy-950">
               Up and running in an afternoon.
             </h2>
           </div>
@@ -213,7 +213,7 @@ export default function HomePage() {
 
       {/* CTA */}
       <section className="px-6 pb-24">
-        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-2xl bg-zinc-950 px-8 py-16 text-center md:py-20">
+        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-2xl bg-navy-950 px-8 py-16 text-center md:py-20">
           <div
             aria-hidden
             className="absolute inset-0 [background-image:linear-gradient(to_right,rgb(255_255_255/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.05)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)] [background-size:40px_40px]"
@@ -239,7 +239,7 @@ export default function HomePage() {
                 className={buttonClasses({
                   variant: "ghost",
                   size: "lg",
-                  className: "text-zinc-300 hover:bg-white/10 hover:text-white",
+                  className: "!text-navy-200 hover:bg-white/10 hover:!text-white",
                 })}
               >
                 Activate invitation

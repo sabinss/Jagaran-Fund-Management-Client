@@ -62,16 +62,19 @@ export function TBody({ children }: { children: ReactNode }) {
 }
 
 export function TR({
+  id,
   className,
   onClick,
   children,
 }: {
+  id?: string;
   className?: string;
   onClick?: () => void;
   children: ReactNode;
 }) {
   return (
     <tr
+      id={id}
       onClick={onClick}
       className={cn(
         "group transition-colors hover:bg-zinc-50/80",

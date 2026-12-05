@@ -63,7 +63,7 @@ export function ActivateForm() {
       footer={
         <>
           Already activated?{" "}
-          <Link href="/login" className="font-medium text-zinc-900 hover:text-brand-700">
+          <Link href="/login" className="font-medium text-navy-900 hover:text-brand-700">
             Sign in
           </Link>
         </>

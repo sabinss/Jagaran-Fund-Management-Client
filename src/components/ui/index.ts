@@ -27,3 +27,4 @@ export { Drawer, Dialog } from "./overlay";
 export { ActionMenu, Kbd, type MenuItem } from "./menu";
 export { ToastProvider, useToast } from "./toast";
 export { PageHeader, EmptyState, Avatar, Logo } from "./layout";
+export { MarkdownEditor, MarkdownView } from "./markdown";

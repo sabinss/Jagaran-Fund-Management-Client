@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { api } from "@/lib/api";
+import { api, ApiRequestError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatDate, formatRole } from "@/lib/format";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -50,6 +50,7 @@ export default function UsersPage() {
 
   const [users, setUsers] = useState<UserItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("");
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -57,10 +58,25 @@ export default function UsersPage() {
   const fetchUsers = useCallback(() => {
     api
       .get<UserItem[]>("/auth/users")
-      .then(setUsers)
-      .catch(() => setUsers([]))
+      .then((data) => {
+        setUsers(data);
+        setLoadError("");
+      })
+      .catch((err) => {
+        setUsers([]);
+        setLoadError(
+          err instanceof ApiRequestError && err.status === 403
+            ? "You don't have permission to view users."
+            : "Check your connection and try again.",
+        );
+      })
       .finally(() => setLoading(false));
   }, []);
+
+  function retry() {
+    setLoading(true);
+    fetchUsers();
+  }
 
   useEffect(fetchUsers, [fetchUsers]);
   useCommandAction("new-user", () => setInviteOpen(true));
@@ -116,7 +132,18 @@ export default function UsersPage() {
           </>
         }
       >
-        {!loading && filtered.length === 0 ? (
+        {!loading && loadError ? (
+          <EmptyState
+            icon="alert"
+            title="Couldn't load users"
+            description={loadError}
+            action={
+              <Button variant="secondary" onClick={retry}>
+                Try again
+              </Button>
+            }
+          />
+        ) : !loading && filtered.length === 0 ? (
           <EmptyState
             icon="key"
             title={users.length === 0 ? "No users yet" : "No matching users"}
@@ -145,7 +172,7 @@ export default function UsersPage() {
                       <div className="flex items-center gap-3">
                         <Avatar name={u.name} />
                         <div className="min-w-0">
-                          <p className="truncate font-medium text-zinc-900">
+                          <p className="truncate font-medium text-navy-900">
                             {u.name}
                             {u.id === me?.id && (
                               <span className="ml-2 text-xs font-normal text-zinc-400">

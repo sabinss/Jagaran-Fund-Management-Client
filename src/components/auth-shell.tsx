@@ -36,22 +36,22 @@ export function AuthShell({
         </div>
       </div>
 
-      <div className="relative hidden overflow-hidden border-l border-zinc-200 bg-zinc-50 lg:flex lg:flex-col lg:justify-center lg:px-16">
+      <div className="relative hidden overflow-hidden border-l border-navy-800 bg-navy-950 text-white lg:flex lg:flex-col lg:justify-center lg:px-16">
         <div
           aria-hidden
-          className="absolute inset-0 [background-image:linear-gradient(to_right,rgb(228_228_231/0.6)_1px,transparent_1px),linear-gradient(to_bottom,rgb(228_228_231/0.6)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)] [background-size:32px_32px]"
+          className="absolute inset-0 [background-image:linear-gradient(to_right,rgb(255_255_255/0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.06)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)] [background-size:32px_32px]"
         />
         <div className="relative max-w-md">
-          <p className="text-[13px] font-medium text-brand-600">Kosh for savings groups</p>
-          <p className="mt-3 text-3xl font-semibold tracking-tight text-zinc-900">
+          <p className="text-[13px] font-medium text-brand-300">Kosh for savings groups</p>
+          <p className="mt-3 text-3xl font-semibold tracking-tight text-white">
             Clear records.
             <br />
             Shared trust.
           </p>
           <ul className="mt-10 space-y-4">
             {points.map((p) => (
-              <li key={p.text} className="flex items-center gap-3 text-sm text-zinc-600">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-500">
+              <li key={p.text} className="flex items-center gap-3 text-sm text-navy-200">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-brand-400">
                   <Icon name={p.icon} size={15} />
                 </span>
                 {p.text}

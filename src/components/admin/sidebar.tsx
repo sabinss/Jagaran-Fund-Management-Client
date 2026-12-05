@@ -60,7 +60,7 @@ export function SidebarContent({
       >
         {!collapsed && (
           <Link href="/dashboard" onClick={onNavigate}>
-            <Logo />
+            <Logo inverse />
           </Link>
         )}
         {onToggleCollapse && (
@@ -69,7 +69,7 @@ export function SidebarContent({
             onClick={onToggleCollapse}
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="flex h-7 w-7 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-200/60 hover:text-zinc-700"
+            className="flex h-7 w-7 items-center justify-center rounded-md text-navy-400 transition-colors hover:bg-white/10 hover:text-white"
           >
             <Icon name="panelLeft" size={16} />
           </button>
@@ -85,7 +85,7 @@ export function SidebarContent({
           }}
           title="Search (⌘K)"
           className={cn(
-            "flex h-8 w-full items-center gap-2 rounded-lg border border-zinc-200 bg-white text-[13px] text-zinc-500 transition-colors hover:border-zinc-300 hover:text-zinc-700",
+            "flex h-8 w-full items-center gap-2 rounded-lg border border-white/10 bg-white/5 text-[13px] text-navy-300 transition-colors hover:border-white/20 hover:text-white",
             collapsed ? "justify-center" : "px-2.5",
           )}
         >
@@ -104,9 +104,9 @@ export function SidebarContent({
           <div key={section.title ?? i} className="mt-3 first:mt-1">
             {section.title &&
               (collapsed ? (
-                <div className="mx-2 mb-2 border-t border-zinc-200" />
+                <div className="mx-2 mb-2 border-t border-white/10" />
               ) : (
-                <p className="mb-1 px-2.5 text-[11px] font-medium tracking-wide text-zinc-400 uppercase">
+                <p className="mb-1 px-2.5 text-[11px] font-medium tracking-wide text-navy-400 uppercase">
                   {section.title}
                 </p>
               ))}
@@ -129,17 +129,17 @@ export function SidebarContent({
       {user && (
         <div
           className={cn(
-            "flex shrink-0 items-center gap-2.5 border-t border-zinc-200 py-3",
+            "flex shrink-0 items-center gap-2.5 border-t border-white/10 py-3",
             collapsed ? "flex-col px-2" : "px-3",
           )}
         >
           <Avatar name={user.name} />
           {!collapsed && (
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-medium text-zinc-900">
+              <p className="truncate text-[13px] font-medium text-white">
                 {user.name}
               </p>
-              <p className="truncate text-xs text-zinc-500">
+              <p className="truncate text-xs text-navy-300">
                 {user.roles.map(formatRole).join(", ")}
               </p>
             </div>
@@ -149,7 +149,7 @@ export function SidebarContent({
             onClick={logout}
             title="Sign out"
             aria-label="Sign out"
-            className="flex h-7 w-7 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-200/60 hover:text-zinc-700"
+            className="flex h-7 w-7 items-center justify-center rounded-md text-navy-400 transition-colors hover:bg-white/10 hover:text-white"
           >
             <Icon name="logout" size={15} />
           </button>
@@ -174,20 +174,20 @@ function NavLink({
     "group flex h-8 items-center gap-2.5 rounded-lg text-[13px] font-medium transition-colors",
     collapsed ? "justify-center" : "px-2.5",
     active
-      ? "bg-white text-zinc-900 ring-1 ring-zinc-200"
-      : "text-zinc-600 hover:bg-zinc-200/50 hover:text-zinc-900",
-    item.soon && "cursor-default opacity-50 hover:bg-transparent hover:text-zinc-600",
+      ? "bg-white/10 text-white ring-1 ring-white/10"
+      : "text-navy-200 hover:bg-white/5 hover:text-white",
+    item.soon && "cursor-default opacity-50 hover:bg-transparent hover:text-navy-200",
   );
   const content = (
     <>
       <Icon
         name={item.icon}
         size={16}
-        className={active ? "text-brand-600" : "text-zinc-400 group-hover:text-zinc-600"}
+        className={active ? "text-brand-400" : "text-navy-300 group-hover:text-white"}
       />
       {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
       {!collapsed && item.soon && (
-        <span className="rounded border border-zinc-200 px-1 text-[10px] font-medium text-zinc-400">
+        <span className="rounded border border-white/15 px-1 text-[10px] font-medium text-navy-400">
           Soon
         </span>
       )}

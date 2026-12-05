@@ -132,7 +132,7 @@ export default function MemberDetailPage({
     <>
       <Link
         href="/members"
-        className="mb-4 inline-flex items-center gap-1 text-[13px] font-medium text-zinc-500 hover:text-zinc-900"
+        className="mb-4 inline-flex items-center gap-1 text-[13px] font-medium text-zinc-500 hover:text-navy-900"
       >
         <Icon name="chevronLeft" size={14} />
         Members
@@ -143,7 +143,7 @@ export default function MemberDetailPage({
           <Avatar name={member.fullName} size="lg" />
           <div>
             <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
+              <h1 className="text-2xl font-semibold tracking-tight text-navy-900">
                 {member.fullName}
               </h1>
               <StatusPill status={member.status} />
@@ -281,7 +281,7 @@ export default function MemberDetailPage({
                   <Avatar name={rel.relatedMember.fullName} size="sm" />
                   <Link
                     href={`/members/${rel.relatedMember.id}`}
-                    className="min-w-0 flex-1 truncate text-sm font-medium text-zinc-900 hover:text-brand-700"
+                    className="min-w-0 flex-1 truncate text-sm font-medium text-navy-900 hover:text-brand-700"
                   >
                     {rel.relatedMember.fullName}
                     <span className="ml-1.5 font-normal text-zinc-400 tabular-nums">

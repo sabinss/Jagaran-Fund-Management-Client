@@ -188,7 +188,7 @@ export default function MembersPage() {
                       <div className="flex items-center gap-3">
                         <Avatar name={m.fullName} />
                         <div className="min-w-0">
-                          <p className="truncate font-medium text-zinc-900">
+                          <p className="truncate font-medium text-navy-900">
                             {m.fullName}
                           </p>
                           {m.address && (

@@ -34,6 +34,16 @@ interface UserDetail {
   status: string;
   roles: string[];
   permissions: string[];
+  rolePermissions: Array<{ name: string; permissions: string[] }>;
+}
+
+/** "members:view" -> { module: "members", action: "view" } formatted for display. */
+function permissionLabel(code: string): { module: string; action: string } {
+  const [module = "", action = ""] = code.split(":");
+  return {
+    module: module.replaceAll("_", " "),
+    action: action.replaceAll("_", " "),
+  };
 }
 
 export default function UserDetailPage({
@@ -98,7 +108,7 @@ export default function UserDetailPage({
     <>
       <Link
         href="/users"
-        className="mb-4 inline-flex items-center gap-1 text-[13px] font-medium text-zinc-500 hover:text-zinc-900"
+        className="mb-4 inline-flex items-center gap-1 text-[13px] font-medium text-zinc-500 hover:text-navy-900"
       >
         <Icon name="chevronLeft" size={14} />
         Users
@@ -109,7 +119,7 @@ export default function UserDetailPage({
           <Avatar name={user.name} size="lg" />
           <div>
             <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
+              <h1 className="text-2xl font-semibold tracking-tight text-navy-900">
                 {user.name}
               </h1>
               <StatusPill status={user.status} />
@@ -190,7 +200,7 @@ export default function UserDetailPage({
           <div className="divide-y divide-zinc-100">
             {permissionsByModule.map(([module, actions]) => (
               <div key={module} className="grid grid-cols-3 gap-4 px-5 py-3">
-                <p className="text-sm font-medium text-zinc-900 capitalize">{module}</p>
+                <p className="text-sm font-medium text-navy-900 capitalize">{module}</p>
                 <div className="col-span-2 flex flex-wrap gap-1.5">
                   {actions.map((action) => (
                     <span
@@ -207,6 +217,60 @@ export default function UserDetailPage({
           </div>
         </Card>
       </div>
+
+      <Card className="mt-6">
+        <CardHeader
+          title="Permissions by role"
+          description="What each assigned role grants. The effective permissions above are the combined set."
+        />
+        {user.rolePermissions.length === 0 ? (
+          <EmptyState
+            icon="shield"
+            title="No roles assigned"
+            description="Assign a role to give this user access."
+          />
+        ) : (
+          <div className="divide-y divide-zinc-100">
+            {user.rolePermissions.map((role) => (
+              <div
+                key={role.name}
+                className="grid gap-3 px-5 py-4 sm:grid-cols-3 sm:gap-4"
+              >
+                <div>
+                  <Badge tone={role.name === "admin" ? "brand" : "neutral"}>
+                    {formatRole(role.name)}
+                  </Badge>
+                  <p className="mt-1.5 text-xs text-zinc-500">
+                    {role.permissions.length}{" "}
+                    {role.permissions.length === 1 ? "permission" : "permissions"}
+                  </p>
+                </div>
+                <div className="col-span-2 flex flex-wrap gap-1.5">
+                  {role.permissions.length === 0 ? (
+                    <span className="text-xs text-zinc-500">
+                      This role grants no permissions.
+                    </span>
+                  ) : (
+                    role.permissions.map((code) => {
+                      const { module, action } = permissionLabel(code);
+                      return (
+                        <span
+                          key={code}
+                          className="inline-flex items-center gap-1 rounded-md border border-zinc-200 px-1.5 py-0.5 text-xs text-zinc-600"
+                        >
+                          <span className="capitalize">{module}</span>
+                          <span className="text-zinc-400">·</span>
+                          {action}
+                        </span>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
 
       <RolesDrawer
         open={rolesOpen}

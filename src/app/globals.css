@@ -1,25 +1,40 @@
 @import "tailwindcss";
 
 /*
- * Design tokens
- * - Neutrals: Tailwind's built-in `zinc` scale (no aliasing needed).
- * - Accent: a single `brand` scale. Swap these 11 values to re-theme the app.
+ * Design tokens: Navy + Emerald.
+ * - navy:  ink (headings, body text), dark surfaces (sidebar, CTA band, auth panel).
+ * - brand: the emerald accent (primary actions, links, focus, active states).
+ *          600 and 700 are darkened so white text on buttons passes WCAG AA.
+ * - Neutrals for borders and muted text stay on Tailwind's `zinc` scale.
+ * Swap the values below to re-theme the whole app.
  */
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 
-  --color-brand-50: oklch(96.2% 0.018 272.314);
-  --color-brand-100: oklch(93% 0.034 272.788);
-  --color-brand-200: oklch(87% 0.065 274.039);
-  --color-brand-300: oklch(78.5% 0.115 274.713);
-  --color-brand-400: oklch(67.3% 0.182 276.935);
-  --color-brand-500: oklch(58.5% 0.233 277.117);
-  --color-brand-600: oklch(51.1% 0.262 276.966);
-  --color-brand-700: oklch(45.7% 0.24 277.023);
-  --color-brand-800: oklch(39.8% 0.195 277.366);
-  --color-brand-900: oklch(35.9% 0.144 278.697);
-  --color-brand-950: oklch(25.7% 0.09 281.288);
+  --color-navy-50: #f4f6fa;
+  --color-navy-100: #e6ebf3;
+  --color-navy-200: #cdd7e6;
+  --color-navy-300: #a3b3cd;
+  --color-navy-400: #6f86a8;
+  --color-navy-500: #4d6688;
+  --color-navy-600: #354d70;
+  --color-navy-700: #243957;
+  --color-navy-800: #182a45;
+  --color-navy-900: #10203a;
+  --color-navy-950: #0a1629;
+
+  --color-brand-50: #ecfdf5;
+  --color-brand-100: #d1fae5;
+  --color-brand-200: #a7f3d0;
+  --color-brand-300: #6ee7b7;
+  --color-brand-400: #34d399;
+  --color-brand-500: #10b981;
+  --color-brand-600: #047857;
+  --color-brand-700: #065f46;
+  --color-brand-800: #064e3b;
+  --color-brand-900: #053d30;
+  --color-brand-950: #022c22;
 
   --animate-fade-in: fade-in 150ms ease-out;
   --animate-slide-in-right: slide-in-right 220ms cubic-bezier(0.32, 0.72, 0, 1);
@@ -60,11 +75,11 @@
   }
 
   body {
-    @apply bg-white text-zinc-900;
+    @apply bg-white text-navy-900;
   }
 
   ::selection {
-    @apply bg-brand-100 text-brand-900;
+    @apply bg-brand-100 text-navy-950;
   }
 
   :focus-visible {

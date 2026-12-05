@@ -65,7 +65,7 @@ export function Drawer({
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true">
       <div
-        className="absolute inset-0 animate-fade-in bg-zinc-950/20 backdrop-blur-[1px]"
+        className="absolute inset-0 animate-fade-in bg-navy-950/25 backdrop-blur-[1px]"
         onClick={onClose}
       />
       <div
@@ -125,7 +125,7 @@ export function Dialog({
       aria-modal="true"
     >
       <div
-        className="absolute inset-0 animate-fade-in bg-zinc-950/20 backdrop-blur-[1px]"
+        className="absolute inset-0 animate-fade-in bg-navy-950/25 backdrop-blur-[1px]"
         onClick={onClose}
       />
       <div

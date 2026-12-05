@@ -8,7 +8,7 @@ import {
   useCallback,
   type ReactNode,
 } from "react";
-import { api, setAccessToken, ApiRequestError } from "./api";
+import { api, setAccessToken, refreshAccessToken, onSessionExpired } from "./api";
 
 interface User {
   id: string;
@@ -34,8 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshToken = useCallback(async () => {
     try {
-      const data = await api.post<{ accessToken: string }>("/auth/refresh");
-      setAccessToken(data.accessToken);
+      await refreshAccessToken();
       const me = await api.get<User>("/auth/me");
       setUser(me);
     } catch {
@@ -49,6 +48,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     refreshToken();
   }, [refreshToken]);
+
+  // A silent refresh failed mid-session: drop to the login screen rather than
+  // leaving pages showing empty data.
+  useEffect(() => {
+    onSessionExpired(() => setUser(null));
+    return () => onSessionExpired(null);
+  }, []);
 
   const login = async (email: string, password: string) => {
     const data = await api.post<{ accessToken: string; user: User }>(

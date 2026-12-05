@@ -26,7 +26,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
     <div className="flex h-screen overflow-hidden bg-white">
       <aside
         className={cn(
-          "hidden shrink-0 border-r border-zinc-200 bg-zinc-50 transition-[width] duration-200 md:block",
+          "hidden shrink-0 border-r border-navy-800 bg-navy-950 transition-[width] duration-200 md:block",
           collapsed ? "w-[60px]" : "w-60",
         )}
       >
@@ -39,10 +39,10 @@ function ShellFrame({ children }: { children: ReactNode }) {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div
-            className="absolute inset-0 animate-fade-in bg-zinc-950/20"
+            className="absolute inset-0 animate-fade-in bg-navy-950/30"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="absolute inset-y-0 left-0 w-64 border-r border-zinc-200 bg-zinc-50">
+          <aside className="absolute inset-y-0 left-0 w-64 border-r border-navy-800 bg-navy-950">
             <SidebarContent onNavigate={() => setMobileOpen(false)} />
           </aside>
         </div>

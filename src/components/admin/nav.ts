@@ -33,14 +33,12 @@ export const NAV_SECTIONS: NavSection[] = [
         href: "/meetings",
         icon: "calendar",
         permission: PERMISSIONS.MEETINGS_VIEW,
-        soon: true,
       },
       {
         label: "Collections",
         href: "/collections",
         icon: "receipt",
         permission: PERMISSIONS.COLLECTIONS_VIEW,
-        soon: true,
       },
       {
         label: "Loans",
@@ -72,7 +70,6 @@ export const NAV_SECTIONS: NavSection[] = [
         href: "/settings",
         icon: "settings",
         permission: PERMISSIONS.SETTINGS_VIEW,
-        soon: true,
       },
     ],
   },
