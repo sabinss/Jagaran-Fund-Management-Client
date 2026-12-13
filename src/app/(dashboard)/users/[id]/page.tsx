@@ -138,6 +138,12 @@ export default function UserDetailPage({
               label="More actions"
               items={[
                 {
+                  label: "Generate invitation link",
+                  icon: "link",
+                  hidden: !canInvite || user.status !== "PENDING",
+                  onSelect: () => lifecycle.generateInvitationLink(user),
+                },
+                {
                   label: "Resend invitation",
                   icon: "mail",
                   hidden: !canInvite || user.status !== "PENDING",

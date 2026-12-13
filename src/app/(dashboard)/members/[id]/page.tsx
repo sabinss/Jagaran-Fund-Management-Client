@@ -30,6 +30,9 @@ import {
 } from "@/components/ui";
 import { MemberDrawer, type MemberRecord } from "@/components/members/member-form";
 import { useMemberLifecycle } from "@/components/members/member-lifecycle";
+import { MemberLedger } from "@/components/members/member-ledger";
+import { InviteMemberDialog } from "@/components/members/invite-member-dialog";
+import { InvitationLinkDialog } from "@/components/users/invitation-link-dialog";
 
 interface Relationship {
   id: string;
@@ -40,7 +43,7 @@ interface Relationship {
 
 interface Member extends MemberRecord {
   createdAt: string;
-  user: { name: string; email: string } | null;
+  user: { id: string; name: string; email: string; status?: string } | null;
   relationships?: Relationship[];
 }
 
@@ -70,12 +73,49 @@ export default function MemberDetailPage({
   const canDeactivate = hasPermission(PERMISSIONS.MEMBERS_DEACTIVATE);
   const canDelete = hasPermission(PERMISSIONS.MEMBERS_DELETE);
   const canViewLedger = hasPermission(PERMISSIONS.COLLECTIONS_VIEW);
+  const canGenerateInvite =
+    hasPermission(PERMISSIONS.AUTH_MANAGE_USERS) ||
+    hasPermission(PERMISSIONS.MEMBERS_UPDATE);
 
   const [member, setMember] = useState<Member | null>(null);
   const [loading, setLoading] = useState(true);
   const [deposits, setDeposits] = useState<string | null>(null);
+  const [activeLoans, setActiveLoans] = useState<number | null>(null);
   const [editOpen, setEditOpen] = useState(false);
   const [relationOpen, setRelationOpen] = useState(false);
+  const [inviteMemberOpen, setInviteMemberOpen] = useState(false);
+  const [inviteLink, setInviteLink] = useState<{
+    open: boolean;
+    url: string | null;
+    loading: boolean;
+    error: string | null;
+  }>({ open: false, url: null, loading: false, error: null });
+
+  async function handleGenerateInviteLink() {
+    if (!member?.user) return;
+    setInviteLink({ open: true, url: null, loading: true, error: null });
+    try {
+      const data = await api.post<{ activationUrl: string }>(
+        `/auth/users/${member.user.id}/invitation-link`,
+      );
+      setInviteLink({
+        open: true,
+        url: data.activationUrl,
+        loading: false,
+        error: null,
+      });
+    } catch (err) {
+      setInviteLink({
+        open: true,
+        url: null,
+        loading: false,
+        error:
+          err instanceof Error
+            ? err.message
+            : "Could not generate invitation link",
+      });
+    }
+  }
 
   useEffect(() => {
     api
@@ -88,6 +128,10 @@ export default function MemberDetailPage({
         .get<{ depositBalance: string }>(`/accounting/members/${id}/deposits`)
         .then((d) => setDeposits(d.depositBalance))
         .catch(() => setDeposits("0"));
+      api
+        .getPaginated<{ id: string }>(`/loans?memberId=${id}&status=DISBURSED&limit=1`)
+        .then((r) => setActiveLoans(r.meta.total))
+        .catch(() => setActiveLoans(0));
     }
   }, [id, canViewLedger]);
 
@@ -149,11 +193,29 @@ export default function MemberDetailPage({
               <StatusPill status={member.status} />
             </div>
             <p className="mt-0.5 text-sm text-zinc-500 tabular-nums">
-              Member #{member.memberNumber} · Joined {formatDate(member.joinDate, "long")}
+              Member {member.memberCode ?? member.memberNumber} · Joined {formatDate(member.joinDate, "long")}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
+          {canGenerateInvite && !member.user && (
+            <Button
+              variant="secondary"
+              icon="link"
+              onClick={() => setInviteMemberOpen(true)}
+            >
+              Invitation link
+            </Button>
+          )}
+          {canGenerateInvite && member.user?.status === "PENDING" && (
+            <Button
+              variant="secondary"
+              icon="link"
+              onClick={handleGenerateInviteLink}
+            >
+              Invitation link
+            </Button>
+          )}
           {canUpdate && (
             <Button variant="secondary" icon="pencil" onClick={() => setEditOpen(true)}>
               Edit
@@ -197,8 +259,9 @@ export default function MemberDetailPage({
         <KpiCard
           label="Active loans"
           icon="landmark"
-          value="—"
-          hint="Available when the loans module ships"
+          loading={canViewLedger && activeLoans === null}
+          value={canViewLedger ? (activeLoans ?? 0) : "—"}
+          hint={canViewLedger ? "Disbursed loans" : "Requires ledger access"}
         />
         <KpiCard
           label="Attendance"
@@ -309,6 +372,8 @@ export default function MemberDetailPage({
         </Card>
       </div>
 
+      {canViewLedger && <MemberLedger key={id} memberId={id} />}
+
       <MemberDrawer
         open={editOpen}
         member={member}
@@ -333,6 +398,26 @@ export default function MemberDetailPage({
       />
 
       {lifecycle.dialog}
+
+      <InviteMemberDialog
+        open={inviteMemberOpen}
+        onClose={() => setInviteMemberOpen(false)}
+        memberId={member.id}
+        memberName={member.fullName}
+        onInvited={(user) =>
+          setMember((prev) => (prev ? { ...prev, userId: user.id, user } : prev))
+        }
+      />
+
+      <InvitationLinkDialog
+        open={inviteLink.open}
+        onClose={() => setInviteLink((prev) => ({ ...prev, open: false }))}
+        userName={member.user?.name ?? member.fullName}
+        email={member.user?.email}
+        activationUrl={inviteLink.url}
+        loading={inviteLink.loading}
+        error={inviteLink.error}
+      />
     </>
   );
 }

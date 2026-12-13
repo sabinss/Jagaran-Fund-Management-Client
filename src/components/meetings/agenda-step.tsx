@@ -2,8 +2,11 @@
 
 import { useState } from "react";
 import { api, ApiRequestError } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { PERMISSIONS } from "@/lib/permissions";
 import type { Meeting, AgendaItem } from "@/lib/meetings";
 import {
+  Alert,
   Button,
   Card,
   CardHeader,
@@ -14,8 +17,8 @@ import {
   MarkdownView,
   useToast,
 } from "@/components/ui";
+import { AgendaAssignment } from "./agenda-assignment";
 
-/** Shows the API's error code when there is one, otherwise the fallback. */
 function errorCode(err: unknown, fallback: string): string {
   return err instanceof ApiRequestError ? err.code : fallback;
 }
@@ -27,6 +30,9 @@ export function AgendaStep({
   meeting: Meeting;
   onUpdated: () => void;
 }) {
+  const { hasPermission } = useAuth();
+  const canCreate = hasPermission(PERMISSIONS.MEETINGS_CREATE);
+  const canManage = hasPermission(PERMISSIONS.MEETINGS_MANAGE);
   const toast = useToast();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -96,8 +102,16 @@ export function AgendaStep({
     }
   };
 
+  const canEdit = canCreate || canManage;
+
   return (
     <div className="space-y-4">
+      <AgendaAssignment
+        meeting={meeting}
+        canManage={canManage}
+        onUpdated={onUpdated}
+      />
+
       <Card>
         <CardHeader
           title="Agenda Items"
@@ -153,20 +167,22 @@ export function AgendaStep({
                           />
                         )}
                       </div>
-                      <div className="flex shrink-0 gap-1">
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          icon="pencil"
-                          onClick={() => startEdit(item)}
-                        />
-                        <Button
-                          size="sm"
-                          variant="danger-ghost"
-                          icon="trash"
-                          onClick={() => handleDelete(item.id)}
-                        />
-                      </div>
+                      {canEdit && (
+                        <div className="flex shrink-0 gap-1">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            icon="pencil"
+                            onClick={() => startEdit(item)}
+                          />
+                          <Button
+                            size="sm"
+                            variant="danger-ghost"
+                            icon="trash"
+                            onClick={() => handleDelete(item.id)}
+                          />
+                        </div>
+                      )}
                     </div>
                   )}
                 </li>
@@ -176,42 +192,46 @@ export function AgendaStep({
         </CardBody>
       </Card>
 
-      <Card>
-        <CardHeader title="Add Agenda Item" />
-        <CardBody className="space-y-3">
-          <Field label="Title">
-            <Input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Review last month's report"
-              onKeyDown={(e) => e.key === "Enter" && handleAdd()}
-            />
-          </Field>
-          <Field label="Description" htmlFor="agenda-new-desc" optional>
-            <MarkdownEditor
-              id="agenda-new-desc"
-              label="Description"
-              value={description}
-              onChange={setDescription}
-              placeholder="Details, notes or sub-points (Markdown supported)"
-              rows={4}
-            />
-          </Field>
-          <Button onClick={handleAdd} loading={adding} icon="plus">
-            Add Item
-          </Button>
-        </CardBody>
-      </Card>
+      {canEdit && (
+        <Card>
+          <CardHeader title="Add Agenda Item" />
+          <CardBody className="space-y-3">
+            <Field label="Title">
+              <Input
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g. Review last month's report"
+                onKeyDown={(e) => e.key === "Enter" && handleAdd()}
+              />
+            </Field>
+            <Field label="Description" htmlFor="agenda-new-desc" optional>
+              <MarkdownEditor
+                id="agenda-new-desc"
+                label="Description"
+                value={description}
+                onChange={setDescription}
+                placeholder="Details, notes or sub-points (Markdown supported)"
+                rows={4}
+              />
+            </Field>
+            <Button onClick={handleAdd} loading={adding} icon="plus">
+              Add Item
+            </Button>
+          </CardBody>
+        </Card>
+      )}
 
-      <div className="flex justify-end">
-        <Button
-          onClick={handleFinalize}
-          loading={finalizing}
-          disabled={meeting.agendaItems.length === 0}
-        >
-          Finalize Agenda & Continue
-        </Button>
-      </div>
+      {canCreate && (
+        <div className="flex justify-end">
+          <Button
+            onClick={handleFinalize}
+            loading={finalizing}
+            disabled={meeting.agendaItems.length === 0}
+          >
+            Finalize Agenda & Continue
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

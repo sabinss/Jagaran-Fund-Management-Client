@@ -13,6 +13,7 @@ export const PERMISSIONS = {
   MEETINGS_VIEW: "meetings:view",
   MEETINGS_CREATE: "meetings:create",
   MEETINGS_MANAGE: "meetings:manage",
+  MEETINGS_DELETE: "meetings:delete",
 
   COLLECTIONS_VIEW: "collections:view",
   COLLECTIONS_RECORD: "collections:record",

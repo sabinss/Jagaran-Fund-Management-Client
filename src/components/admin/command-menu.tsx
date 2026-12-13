@@ -32,6 +32,7 @@ interface Command {
 interface MemberHit {
   id: string;
   memberNumber: number;
+  memberCode: string | null;
   fullName: string;
 }
 
@@ -191,7 +192,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
       id: `member:${m.id}`,
       group: "Members",
       label: m.fullName,
-      hint: `#${m.memberNumber}`,
+      hint: m.memberCode ?? `#${m.memberNumber}`,
       icon: "user",
       run: () => go(`/members/${m.id}`),
     }));

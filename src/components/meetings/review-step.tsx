@@ -6,17 +6,12 @@ import { useAuth } from "@/lib/auth";
 import { formatMoney } from "@/lib/format";
 import { PERMISSIONS } from "@/lib/permissions";
 import type { Meeting, MeetingPreview } from "@/lib/meetings";
+import { PaymentSummaryCard } from "./payment-summary-card";
 import {
   Button,
   Card,
   CardHeader,
   KpiCard,
-  Table,
-  THead,
-  TH,
-  TBody,
-  TR,
-  TD,
   Spinner,
   useToast,
 } from "@/components/ui";
@@ -91,12 +86,28 @@ export function ReviewStep({
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
         <KpiCard label="Deposits" value={formatMoney(totals.deposits)} icon="wallet" />
         <KpiCard label="Kosh" value={formatMoney(totals.kosh)} icon="landmark" />
         <KpiCard label="Fines" value={formatMoney(totals.fines)} icon="alert" />
         <KpiCard label="Interest" value={formatMoney(totals.interest)} icon="trendingUp" />
+        <KpiCard label="Principal" value={formatMoney(totals.principal)} icon="landmark" />
         <KpiCard label="Grand Total" value={formatMoney(totals.grandTotal)} icon="receipt" />
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <KpiCard
+          label="Received in cash"
+          value={formatMoney(totals.cash)}
+          hint="Goes to cash in hand"
+          icon="wallet"
+        />
+        <KpiCard
+          label="Received online"
+          value={formatMoney(totals.online)}
+          hint="Goes to the bank account"
+          icon="landmark"
+        />
       </div>
 
       <Card>
@@ -111,31 +122,14 @@ export function ReviewStep({
           title="Collection Summary"
           description={`${collections.length} member${collections.length === 1 ? "" : "s"} with entries`}
         />
-        <div className="overflow-x-auto">
-          <Table>
-            <THead>
-              <TH className="w-16">No.</TH>
-              <TH>Member</TH>
-              <TH className="w-28">Deposit</TH>
-              <TH className="w-28">Kosh</TH>
-              <TH className="w-28">Fine</TH>
-              <TH className="w-28">Interest</TH>
-            </THead>
-            <TBody>
-              {collections.map((c) => (
-                <TR key={c.id}>
-                  <TD numeric className="text-zinc-500">
-                    {c.memberNumber}
-                  </TD>
-                  <TD className="font-medium text-navy-900">{c.fullName}</TD>
-                  <TD numeric>{formatMoney(c.depositAmount)}</TD>
-                  <TD numeric>{formatMoney(c.koshAmount)}</TD>
-                  <TD numeric>{formatMoney(c.fineAmount)}</TD>
-                  <TD numeric>{formatMoney(c.interestAmount)}</TD>
-                </TR>
-              ))}
-            </TBody>
-          </Table>
+        <div className="grid gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3">
+          {collections.map((c) => (
+            <PaymentSummaryCard
+              key={c.id}
+              collection={c}
+              meetingDate={meeting.meetingDate}
+            />
+          ))}
         </div>
       </Card>
 

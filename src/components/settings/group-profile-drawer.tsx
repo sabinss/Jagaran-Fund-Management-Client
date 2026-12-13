@@ -10,6 +10,10 @@ export interface GroupProfile {
   registrationNumber: string | null;
   /** YYYY-MM-DD */
   foundedOn: string | null;
+  defaultFineAmount: string;
+  defaultDepositAmount: string;
+  defaultKoshAmount: string;
+  defaultInterestRate: string;
   updatedAt: string;
 }
 

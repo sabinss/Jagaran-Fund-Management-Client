@@ -42,7 +42,7 @@ export default function EditMemberPage({
     <div className="mx-auto max-w-2xl">
       <PageHeader
         title="Edit member"
-        description={`${member.fullName} · #${member.memberNumber}`}
+        description={`${member.fullName} · ${member.memberCode ?? member.memberNumber}`}
         back={{ href: `/members/${id}`, label: member.fullName }}
       />
       <Card>

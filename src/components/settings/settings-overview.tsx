@@ -1,14 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { api, ApiRequestError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { formatDate, formatRole } from "@/lib/format";
+import { formatDate, formatMoney, formatRole } from "@/lib/format";
 import { PERMISSIONS } from "@/lib/permissions";
 import {
   Badge,
   Button,
   Card,
+  CardBody,
   CardHeader,
   DetailList,
   EmptyState,
@@ -17,6 +19,7 @@ import {
   PageLoader,
   useToast,
 } from "@/components/ui";
+import { CollectionDefaultsDrawer } from "./collection-defaults-drawer";
 import { GroupProfileDrawer, type GroupProfile } from "./group-profile-drawer";
 
 interface SystemStatus {
@@ -41,12 +44,14 @@ export function SettingsOverview() {
   const { hasPermission } = useAuth();
   const toast = useToast();
   const canManage = hasPermission(PERMISSIONS.SETTINGS_MANAGE);
+  const canManageRoster = canManage || hasPermission(PERMISSIONS.MEETINGS_MANAGE);
 
   const [profile, setProfile] = useState<GroupProfile | null>(null);
   const [system, setSystem] = useState<SystemStatus | null>(null);
   const [roles, setRoles] = useState<RoleInfo[] | null>(null);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState(false);
+  const [editingDefaults, setEditingDefaults] = useState(false);
 
   const load = useCallback(() => {
     Promise.all([
@@ -157,6 +162,56 @@ export function SettingsOverview() {
           />
         </Card>
 
+        <Card className="lg:col-span-3">
+          <CardHeader
+            title="Collection Defaults"
+            description="Pre-filled amounts for each month's collection."
+            actions={
+              canManage && (
+                <Button variant="secondary" icon="pencil" onClick={() => setEditingDefaults(true)}>
+                  Edit
+                </Button>
+              )
+            }
+          />
+          <DetailList
+            items={[
+              {
+                label: "Monthly deposit",
+                value: `Rs ${formatMoney(profile.defaultDepositAmount)}`,
+              },
+              {
+                label: "Kosh contribution",
+                value: `Rs ${formatMoney(profile.defaultKoshAmount)}`,
+              },
+              {
+                label: "Interest rate (Yearly)",
+                value: `${profile.defaultInterestRate}% (Yearly)`,
+              },
+            ]}
+          />
+        </Card>
+
+        {canManageRoster && (
+          <Card className="lg:col-span-2">
+            <CardHeader
+              title="Meeting Roster"
+              description="Configure agenda writing rotation."
+            />
+            <CardBody>
+              <p className="mb-3 text-sm text-zinc-500">
+                Set which members take turns preparing the meeting agenda each
+                month.
+              </p>
+              <Link href="/settings/roster">
+                <Button variant="secondary" size="sm" icon="settings">
+                  Manage Roster
+                </Button>
+              </Link>
+            </CardBody>
+          </Card>
+        )}
+
         <Card className="lg:col-span-5">
           <CardHeader
             title="Roles and permissions"
@@ -207,6 +262,17 @@ export function SettingsOverview() {
           setProfile(updated);
           setEditing(false);
           toast("Group profile saved");
+        }}
+      />
+
+      <CollectionDefaultsDrawer
+        open={editingDefaults}
+        profile={profile}
+        onClose={() => setEditingDefaults(false)}
+        onSaved={(updated) => {
+          setProfile(updated);
+          setEditingDefaults(false);
+          toast("Collection defaults saved");
         }}
       />
     </>

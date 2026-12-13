@@ -9,6 +9,7 @@ interface CreateUserResult {
   id: string;
   name: string;
   email: string;
+  activationUrl?: string;
 }
 
 export function InviteUserDrawer({
@@ -95,9 +96,35 @@ export function InviteUserDrawer({
             Account created for <strong className="font-medium">{result.email}</strong>.
             An activation email is on its way. The link expires in 7 days.
           </Alert>
+          {result.activationUrl && (
+            <Field
+              label="Direct invitation link"
+              hint="You can also copy and send this link directly to the member."
+            >
+              <div className="flex gap-2">
+                <Input
+                  readOnly
+                  value={result.activationUrl}
+                  onFocus={(e) => e.currentTarget.select()}
+                  className="font-mono text-xs"
+                />
+                <Button
+                  variant="secondary"
+                  icon="copy"
+                  onClick={() => {
+                    navigator.clipboard
+                      .writeText(result.activationUrl!)
+                      .catch(() => {});
+                  }}
+                >
+                  Copy
+                </Button>
+              </div>
+            </Field>
+          )}
           <p className="text-sm text-zinc-500">
-            If it doesn&apos;t arrive, check the spam folder or ask an administrator
-            to confirm the mail settings.
+            If the email doesn&apos;t arrive, share the direct link above so they
+            can activate their account and set a password.
           </p>
         </div>
       ) : (

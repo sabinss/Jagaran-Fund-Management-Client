@@ -5,11 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatRole } from "@/lib/format";
 import { PERMISSIONS } from "@/lib/permissions";
 import {
   ActionMenu,
   Avatar,
+  Badge,
   Button,
   EmptyState,
   Input,
@@ -27,6 +28,7 @@ import {
   TR,
   buttonClasses,
   useToast,
+  type Tone,
 } from "@/components/ui";
 import { useCommandAction } from "@/components/admin/actions";
 import { MemberDrawer, type MemberRecord } from "@/components/members/member-form";
@@ -34,6 +36,29 @@ import { useMemberLifecycle } from "@/components/members/member-lifecycle";
 
 interface Member extends MemberRecord {
   user: { name: string; email: string } | null;
+  /** Roles of the linked account; empty when unlinked or inactive. */
+  accountRoles: string[];
+}
+
+/** Badge tone per role. Roles not listed here use a neutral badge. */
+const ROLE_TONE: Record<string, Tone> = {
+  president: "brand",
+  treasurer: "success",
+  admin: "warning",
+};
+
+/** Every role except the baseline "member", which every linked account has. */
+function OfficerBadges({ roles }: { roles: string[] }) {
+  const shown = roles.filter((r) => r !== "member");
+  return (
+    <>
+      {shown.map((role) => (
+        <Badge key={role} tone={ROLE_TONE[role] ?? "neutral"} className="shrink-0">
+          {formatRole(role)}
+        </Badge>
+      ))}
+    </>
+  );
 }
 
 type StatusFilter = "" | "ACTIVE" | "INACTIVE" | "SUSPENDED";
@@ -168,7 +193,7 @@ export default function MembersPage() {
         ) : (
           <Table>
             <THead>
-              <TH className="w-16">No.</TH>
+              <TH>Number</TH>
               <TH>Member</TH>
               <TH className="hidden md:table-cell">Phone</TH>
               <TH className="hidden lg:table-cell">Joined</TH>
@@ -182,15 +207,18 @@ export default function MembersPage() {
                 {members.map((m) => (
                   <TR key={m.id} onClick={() => router.push(`/members/${m.id}`)}>
                     <TD numeric className="text-zinc-500">
-                      {m.memberNumber}
+                      {m.memberCode ?? m.memberNumber}
                     </TD>
                     <TD>
                       <div className="flex items-center gap-3">
                         <Avatar name={m.fullName} />
                         <div className="min-w-0">
-                          <p className="truncate font-medium text-navy-900">
-                            {m.fullName}
-                          </p>
+                          <div className="flex min-w-0 items-center gap-2">
+                            <p className="truncate font-medium text-navy-900">
+                              {m.fullName}
+                            </p>
+                            <OfficerBadges roles={m.accountRoles ?? []} />
+                          </div>
                           {m.address && (
                             <p className="truncate text-xs text-zinc-500">
                               {m.address}

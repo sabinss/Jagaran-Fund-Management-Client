@@ -7,6 +7,7 @@ import { buttonClasses } from "@/components/ui";
 /** Auth-aware call to action; the rest of the marketing page is static. */
 export function NavCta({ size = "sm" }: { size?: "sm" | "lg" }) {
   const { user, loading } = useAuth();
+  console.log(user);
   if (loading) {
     return <span className={size === "lg" ? "h-11 w-36" : "h-8 w-28"} />;
   }

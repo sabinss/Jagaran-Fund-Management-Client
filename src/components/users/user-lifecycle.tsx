@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { useToast } from "@/components/ui";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { InvitationLinkDialog } from "./invitation-link-dialog";
 
 interface Target {
   id: string;
@@ -26,6 +27,50 @@ export function useUserLifecycle({
   const [pending, setPending] = useState<Pending | null>(null);
   const [busy, setBusy] = useState(false);
   const resending = useRef(new Set<string>());
+  const [inviteLink, setInviteLink] = useState<{
+    open: boolean;
+    userName?: string;
+    email?: string;
+    url: string | null;
+    loading: boolean;
+    error: string | null;
+  }>({ open: false, url: null, loading: false, error: null });
+
+  async function generateInvitationLink(user: Target) {
+    setInviteLink({
+      open: true,
+      userName: user.name,
+      url: null,
+      loading: true,
+      error: null,
+    });
+    try {
+      const data = await api.post<{
+        activationUrl: string;
+        name: string;
+        email: string;
+      }>(`/auth/users/${user.id}/invitation-link`);
+      setInviteLink({
+        open: true,
+        userName: data.name,
+        email: data.email,
+        url: data.activationUrl,
+        loading: false,
+        error: null,
+      });
+    } catch (err) {
+      setInviteLink({
+        open: true,
+        userName: user.name,
+        url: null,
+        loading: false,
+        error:
+          err instanceof Error
+            ? err.message
+            : "Could not generate invitation link",
+      });
+    }
+  }
 
   /** Re-send the activation email; the previously emailed link stops working. */
   async function resendInvitation(user: Target) {
@@ -73,45 +118,56 @@ export function useUserLifecycle({
 
   const name = pending?.user.name;
   const dialog = (
-    <ConfirmDialog
-      open={pending !== null}
-      busy={busy}
-      onConfirm={confirm}
-      onCancel={() => setPending(null)}
-      destructive={pending?.type === "delete"}
-      title={
-        pending?.type === "delete"
-          ? "Delete user?"
-          : pending?.status === "INACTIVE"
-            ? "Deactivate user?"
-            : "Activate user?"
-      }
-      confirmLabel={
-        pending?.type === "delete"
-          ? "Delete user"
-          : pending?.status === "INACTIVE"
-            ? "Deactivate"
-            : "Activate"
-      }
-    >
-      {pending?.type === "delete" ? (
-        <p>
-          <strong className="font-medium text-zinc-900">{name}</strong> will be
-          signed out and removed from the user list. The record is kept and
-          the email address can&apos;t be reused.
-        </p>
-      ) : pending?.status === "INACTIVE" ? (
-        <p>
-          <strong className="font-medium text-zinc-900">{name}</strong> will be
-          signed out and blocked from logging in until reactivated.
-        </p>
-      ) : (
-        <p>
-          <strong className="font-medium text-zinc-900">{name}</strong> will be
-          able to log in again.
-        </p>
-      )}
-    </ConfirmDialog>
+    <>
+      <ConfirmDialog
+        open={pending !== null}
+        busy={busy}
+        onConfirm={confirm}
+        onCancel={() => setPending(null)}
+        destructive={pending?.type === "delete"}
+        title={
+          pending?.type === "delete"
+            ? "Delete user?"
+            : pending?.status === "INACTIVE"
+              ? "Deactivate user?"
+              : "Activate user?"
+        }
+        confirmLabel={
+          pending?.type === "delete"
+            ? "Delete user"
+            : pending?.status === "INACTIVE"
+              ? "Deactivate"
+              : "Activate"
+        }
+      >
+        {pending?.type === "delete" ? (
+          <p>
+            <strong className="font-medium text-zinc-900">{name}</strong> will be
+            signed out and removed from the user list. The record is kept and
+            the email address can&apos;t be reused.
+          </p>
+        ) : pending?.status === "INACTIVE" ? (
+          <p>
+            <strong className="font-medium text-zinc-900">{name}</strong> will be
+            signed out and blocked from logging in until reactivated.
+          </p>
+        ) : (
+          <p>
+            <strong className="font-medium text-zinc-900">{name}</strong> will be
+            able to log in again.
+          </p>
+        )}
+      </ConfirmDialog>
+      <InvitationLinkDialog
+        open={inviteLink.open}
+        onClose={() => setInviteLink((prev) => ({ ...prev, open: false }))}
+        userName={inviteLink.userName}
+        email={inviteLink.email}
+        activationUrl={inviteLink.url}
+        loading={inviteLink.loading}
+        error={inviteLink.error}
+      />
+    </>
   );
 
   return {
@@ -119,6 +175,7 @@ export function useUserLifecycle({
       setPending({ type: "status", user, status }),
     requestDelete: (user: Target) => setPending({ type: "delete", user }),
     resendInvitation,
+    generateInvitationLink,
     dialog,
   };
 }

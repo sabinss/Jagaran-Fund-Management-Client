@@ -22,6 +22,7 @@ const paths = {
   plus: "M12 5v14M5 12h14",
   x: "M18 6 6 18M6 6l12 12",
   check: "M20 6 9 17l-5-5",
+  chevronUp: "m18 15-6-6-6 6",
   chevronDown: "m6 9 6 6 6-6",
   chevronRight: "m9 18 6-6-6-6",
   chevronLeft: "m15 18-6-6 6-6",
@@ -53,6 +54,8 @@ const paths = {
   enter: "M9 10l-5 5 5 5M20 4v7a4 4 0 0 1-4 4H4",
   heart:
     "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z",
+  alertTriangle: "M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01",
+  info: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01",
 } as const;
 
 export type IconName = keyof typeof paths;

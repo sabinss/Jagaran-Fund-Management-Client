@@ -45,6 +45,10 @@ const statusTone: Record<string, Tone> = {
   SUSPENDED: "danger",
   POSTED: "success",
   REVERSED: "danger",
+  APPROVED: "brand",
+  DISBURSED: "warning",
+  REPAID: "success",
+  DEFAULTED: "danger",
 };
 
 /** Maps a backend status enum to a consistently coloured pill. */

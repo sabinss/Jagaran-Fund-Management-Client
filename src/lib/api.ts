@@ -35,34 +35,50 @@ export class ApiRequestError extends Error {
 let refreshInFlight: Promise<string> | null = null;
 
 /**
- * Trade the refresh cookie for a fresh access token.
- *
- * Refresh tokens are single-use (the server wipes the user's sessions if one is
- * replayed), so concurrent callers must share one request. React StrictMode
- * runs the initial refresh effect twice in dev, and several requests can hit
- * an expired token at once.
+ * Refresh tokens are single-use: the server rotates the cookie on every call
+ * and wipes all of the user's sessions if an already-used token is replayed.
+ * Two tabs refreshing at the same moment would send the same cookie, so the
+ * second one would log the user out everywhere. Holding a cross-tab lock makes
+ * each refresh wait for the previous one, so it always sends the rotated cookie.
+ */
+const REFRESH_LOCK = "kosh-token-refresh";
+
+function withRefreshLock<T>(fn: () => Promise<T>): Promise<T> {
+  if (typeof navigator !== "undefined" && navigator.locks) {
+    // The lock callback's return type is typed as T, and fn already returns a
+    // promise, so the cast only undoes that extra layer for the type checker.
+    return navigator.locks.request(REFRESH_LOCK, () => fn()) as Promise<T>;
+  }
+  return fn();
+}
+
+async function rotateRefreshToken(): Promise<string> {
+  const res = await fetch(`${API_URL}/auth/refresh`, {
+    method: "POST",
+    credentials: "include",
+  });
+  const json = await res.json().catch(() => null);
+  const token = json?.data?.accessToken as string | undefined;
+  if (!res.ok || !token) {
+    throw new ApiRequestError(
+      res.status,
+      json?.error?.message ?? "Session expired",
+    );
+  }
+  accessToken = token;
+  return token;
+}
+
+/**
+ * Trade the refresh cookie for a fresh access token. Concurrent callers in the
+ * same tab share one request. React StrictMode runs the initial refresh effect
+ * twice in dev, and several requests can hit an expired token at once.
  */
 export function refreshAccessToken(): Promise<string> {
   if (!refreshInFlight) {
-    refreshInFlight = fetch(`${API_URL}/auth/refresh`, {
-      method: "POST",
-      credentials: "include",
-    })
-      .then(async (res) => {
-        const json = await res.json().catch(() => null);
-        const token = json?.data?.accessToken as string | undefined;
-        if (!res.ok || !token) {
-          throw new ApiRequestError(
-            res.status,
-            json?.error?.message ?? "Session expired",
-          );
-        }
-        accessToken = token;
-        return token;
-      })
-      .finally(() => {
-        refreshInFlight = null;
-      });
+    refreshInFlight = withRefreshLock(rotateRefreshToken).finally(() => {
+      refreshInFlight = null;
+    });
   }
   return refreshInFlight;
 }
@@ -142,5 +158,9 @@ export const api = {
     request<T>(path, { method: "PUT", body: JSON.stringify(body) }),
   patch: <T>(path: string, body?: unknown) =>
     request<T>(path, { method: "PATCH", body: JSON.stringify(body) }),
-  delete: <T>(path: string) => request<T>(path, { method: "DELETE" }),
+  delete: <T>(path: string, body?: unknown) =>
+    request<T>(path, {
+      method: "DELETE",
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    }),
 };

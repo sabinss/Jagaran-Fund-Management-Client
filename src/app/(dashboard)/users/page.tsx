@@ -205,6 +205,12 @@ export default function UsersPage() {
                           <ActionMenu
                             items={[
                               {
+                                label: "Generate invitation link",
+                                icon: "link",
+                                hidden: !canInvite || u.status !== "PENDING",
+                                onSelect: () => lifecycle.generateInvitationLink(u),
+                              },
+                              {
                                 label: "Resend invitation",
                                 icon: "mail",
                                 hidden: !canInvite || u.status !== "PENDING",

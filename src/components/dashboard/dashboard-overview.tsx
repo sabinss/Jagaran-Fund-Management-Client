@@ -30,6 +30,7 @@ import {
   CollectionDrawer,
   type CollectionSummary,
 } from "@/components/dashboard/collection-drawer";
+import { DashboardCharts } from "@/components/dashboard/dashboard-charts";
 
 interface AccountBalance {
   accountCode: string;
@@ -306,6 +307,12 @@ export default function DashboardOverview() {
           />
         )}
       </section>
+
+      {canViewReports && (
+        <div className="mt-6">
+          <DashboardCharts />
+        </div>
+      )}
 
       {openCollection && (
         <CollectionDrawer

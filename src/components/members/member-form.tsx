@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
+import { generateMemberCode } from "@/lib/member-code";
 import { useAuth } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { Alert, Button, Drawer, Field, Input, Select } from "@/components/ui";
@@ -9,6 +10,7 @@ import { Alert, Button, Drawer, Field, Input, Select } from "@/components/ui";
 export interface MemberRecord {
   id: string;
   memberNumber: number;
+  memberCode: string | null;
   fullName: string;
   phone: string | null;
   address: string | null;
@@ -39,9 +41,38 @@ export function MemberForm({
   const canChangeStatus = hasPermission(PERMISSIONS.MEMBERS_DEACTIVATE);
   const isEdit = Boolean(member);
   const [error, setError] = useState("");
+  const [fullName, setFullName] = useState(member?.fullName ?? "");
+  const [sequence, setSequence] = useState<number | null>(null);
+  const [sequenceReady, setSequenceReady] = useState(isEdit);
   const [defaultJoinDate] = useState(() =>
     member ? member.joinDate.slice(0, 10) : today(),
   );
+
+  useEffect(() => {
+    if (isEdit) return;
+    let active = true;
+    api
+      .get<{ memberNumber: number }>("/members/next-number")
+      .then((result) => {
+        if (active) setSequence(result.memberNumber);
+      })
+      .catch(() => {
+        if (active) setSequence(null);
+      })
+      .finally(() => {
+        if (active) setSequenceReady(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isEdit]);
+
+  const memberCode = isEdit
+    ? (member?.memberCode ??
+      (member ? generateMemberCode(member.fullName, member.memberNumber) : ""))
+    : sequence !== null && fullName.trim()
+      ? generateMemberCode(fullName, sequence)
+      : "";
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -61,13 +92,11 @@ export function MemberForm({
           ...(canChangeStatus ? { status: text("status") } : {}),
         });
       } else {
-        const memberNumber = text("memberNumber");
         saved = await api.post<MemberRecord>("/members", {
           fullName: text("fullName"),
           phone: text("phone") || undefined,
           address: text("address") || undefined,
           joinDate: text("joinDate"),
-          memberNumber: memberNumber ? parseInt(memberNumber, 10) : undefined,
         });
       }
       onSaved(saved);
@@ -89,29 +118,34 @@ export function MemberForm({
           required
           minLength={2}
           maxLength={100}
-          defaultValue={member?.fullName}
-          placeholder="e.g. Test Member 001"
+          value={fullName}
+          onChange={(e) => setFullName(e.target.value)}
+          placeholder="Sabin Shrestha"
         />
       </Field>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        {!isEdit && (
-          <Field
-            label="Member number"
-            htmlFor="memberNumber"
-            optional
-            hint="Leave blank to assign the next number."
-          >
-            <Input
-              id="memberNumber"
-              name="memberNumber"
-              type="number"
-              min={1}
-              className="tabular-nums"
-              placeholder="Auto"
-            />
-          </Field>
-        )}
+        <Field
+          label="Member number"
+          htmlFor="memberNumber"
+          hint={
+            isEdit
+              ? "Set when the member was added."
+              : sequenceReady && sequence === null
+                ? "The number will be assigned when you save."
+                : "Generated from the name."
+          }
+        >
+          <Input
+            id="memberNumber"
+            value={memberCode}
+            disabled
+            readOnly
+            className="tabular-nums"
+            placeholder={sequenceReady ? "Type a name above" : "Loading…"}
+            aria-label="Member number"
+          />
+        </Field>
         <Field label="Join date" htmlFor="joinDate">
           <Input
             id="joinDate"
@@ -186,7 +220,7 @@ export function MemberDrawer({
       title={member ? "Edit member" : "Add member"}
       description={
         member
-          ? `Member #${member.memberNumber}`
+          ? `Member ${member.memberCode ?? member.memberNumber}`
           : "Register a new member of the group."
       }
       footer={

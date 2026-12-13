@@ -5,7 +5,12 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatMoney, formatDate } from "@/lib/format";
 import { PERMISSIONS } from "@/lib/permissions";
-import type { Meeting, MeetingPreview, ChangeRequest } from "@/lib/meetings";
+import {
+  PAYMENT_METHOD_LABEL,
+  type Meeting,
+  type MeetingPreview,
+  type ChangeRequest,
+} from "@/lib/meetings";
 import {
   Alert,
   Badge,
@@ -162,6 +167,7 @@ export function ApprovedView({
               <TH className="w-28">Kosh</TH>
               <TH className="w-28">Fine</TH>
               <TH className="w-28">Interest</TH>
+              <TH className="w-24">Method</TH>
             </THead>
             <TBody>
               {collections.map((c) => (
@@ -174,6 +180,7 @@ export function ApprovedView({
                   <TD numeric>{formatMoney(c.koshAmount)}</TD>
                   <TD numeric>{formatMoney(c.fineAmount)}</TD>
                   <TD numeric>{formatMoney(c.interestAmount)}</TD>
+                  <TD>{PAYMENT_METHOD_LABEL[c.paymentMethod]}</TD>
                 </TR>
               ))}
             </TBody>

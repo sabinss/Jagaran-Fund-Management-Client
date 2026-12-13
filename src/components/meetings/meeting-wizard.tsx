@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { PERMISSIONS } from "@/lib/permissions";
 import type { Meeting, MeetingStatus } from "@/lib/meetings";
+import { DeleteMeetingDialog } from "./delete-meeting-dialog";
 import { MEETING_STATUS_LABEL, MEETING_STATUS_TONE } from "@/lib/meetings";
 import { Badge, Button, PageHeader, Spinner, useToast } from "@/components/ui";
 import { StepIndicator } from "./step-indicator";
@@ -15,6 +18,7 @@ import { ApprovedView } from "./approved-view";
 
 function statusToStep(status: MeetingStatus): number {
   switch (status) {
+    case "SCHEDULED":
     case "DRAFT":
       return 0;
     case "AGENDA_SET":
@@ -35,6 +39,9 @@ export function MeetingWizard({ meetingId }: { meetingId: string }) {
   const toast = useToast();
   const [meeting, setMeeting] = useState<Meeting | null>(null);
   const [loading, setLoading] = useState(true);
+  const [deleting, setDeleting] = useState(false);
+  const { hasPermission } = useAuth();
+  const canDelete = hasPermission(PERMISSIONS.MEETINGS_DELETE);
 
   const fetchMeeting = useCallback(async () => {
     try {
@@ -72,6 +79,15 @@ export function MeetingWizard({ meetingId }: { meetingId: string }) {
             <Badge tone={MEETING_STATUS_TONE[meeting.status]} dot>
               {MEETING_STATUS_LABEL[meeting.status]}
             </Badge>
+            {canDelete && meeting.status !== "APPROVED" && (
+              <Button
+                variant="secondary"
+                icon="trash"
+                onClick={() => setDeleting(true)}
+              >
+                Delete
+              </Button>
+            )}
             <Button
               variant="ghost"
               icon="arrowLeft"
@@ -85,7 +101,7 @@ export function MeetingWizard({ meetingId }: { meetingId: string }) {
 
       {meeting.status !== "APPROVED" && <StepIndicator current={step} />}
 
-      {meeting.status === "DRAFT" && (
+      {(meeting.status === "SCHEDULED" || meeting.status === "DRAFT") && (
         <AgendaStep meeting={meeting} onUpdated={fetchMeeting} />
       )}
 
@@ -104,6 +120,12 @@ export function MeetingWizard({ meetingId }: { meetingId: string }) {
       {meeting.status === "APPROVED" && (
         <ApprovedView meeting={meeting} onUpdated={fetchMeeting} />
       )}
+
+      <DeleteMeetingDialog
+        meeting={deleting ? { id: meeting.id, period: meeting.period } : null}
+        onClose={() => setDeleting(false)}
+        onDeleted={() => router.push("/meetings")}
+      />
     </div>
   );
 }
